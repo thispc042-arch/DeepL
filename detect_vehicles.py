@@ -5,7 +5,7 @@ import cv2
 model = YOLO('yolov8n.pt')
 
 # Define the path to the input image
-source_image_path = 'bus.jpg'
+source_image_path = '../../data/raw/bus.jpg'
 
 # Load the image using OpenCV
 img = cv2.imread(source_image_path)
@@ -19,7 +19,7 @@ results = model(img)
 annotated_frame = results[0].plot()
 
 # Define the path for the output image
-output_image_path = 'bus_detected.jpg'
+output_image_path = '../../data/processed/bus_detected.jpg'
 
 # Save the image with the detections
 cv2.imwrite(output_image_path, annotated_frame)

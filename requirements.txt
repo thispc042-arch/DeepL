@@ -1,5 +1,6 @@
 ultralytics
+transformers
 torch
 torchvision
-opencv-python-headless
-numpy
+opencv-python
+matplotlib
