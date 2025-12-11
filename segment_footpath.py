@@ -1,35 +1,41 @@
 from transformers import SegformerFeatureExtractor, SegformerForSemanticSegmentation
 from PIL import Image
-import requests
 import torch.nn as nn
 import torch
 
-def segment_sidewalk(image_path):
+class SidewalkSegmenter:
     """
-    Performs semantic segmentation on an image to identify sidewalks.
-
-    Args:
-        image_path (str): The path to the input image.
-
-    Returns:
-        torch.Tensor: A binary mask where sidewalk pixels are 1 and others are 0.
+    A class to handle sidewalk segmentation using a pre-trained SegFormer model.
+    It loads the model once and can be used for inference on multiple images.
     """
-    # Load a SegFormer model fine-tuned on Cityscapes
-    extractor = SegformerFeatureExtractor.from_pretrained("nvidia/segformer-b5-finetuned-cityscapes-1024-1024")
-    model = SegformerForSemanticSegmentation.from_pretrained("nvidia/segformer-b5-finetuned-cityscapes-1024-1024")
+    def __init__(self, model_name="nvidia/segformer-b5-finetuned-cityscapes-1024-1024"):
+        """Initializes the feature extractor and the segmentation model."""
+        self.extractor = SegformerFeatureExtractor.from_pretrained(model_name)
+        self.model = SegformerForSemanticSegmentation.from_pretrained(model_name)
+        # Cityscapes label ID for "sidewalk" is 1
+        self.sidewalk_label_id = 1
 
-    image = Image.open(image_path)
-    inputs = extractor(images=image, return_tensors="pt")
+    def segment(self, image: Image.Image) -> torch.Tensor:
+        """
+        Performs semantic segmentation on a PIL image to identify sidewalks.
 
-    outputs = model(**inputs)
-    logits = outputs.logits  # shape (batch_size, num_labels, height, width)
+        Args:
+            image (PIL.Image.Image): The input image.
 
-    # Resize logits to match original image size
-    upsampled_logits = nn.functional.interpolate(logits, size=image.size[::-1], mode='bilinear', align_corners=False)
+        Returns:
+            torch.Tensor: A binary mask where sidewalk pixels are 1 and others are 0.
+        """
+        inputs = self.extractor(images=image, return_tensors="pt")
 
-    # Get the predicted class for each pixel
-    pred_seg = upsampled_logits.argmax(dim=1)[0]
+        outputs = self.model(**inputs)
+        logits = outputs.logits  # shape (batch_size, num_labels, height, width)
 
-    # Cityscapes label ID for "sidewalk" is 1
-    sidewalk_mask = (pred_seg == 1).int()
-    return sidewalk_mask
+        # Resize logits to match original image size
+        upsampled_logits = nn.functional.interpolate(logits, size=image.size[::-1], mode='bilinear', align_corners=False)
+
+        # Get the predicted class for each pixel
+        pred_seg = upsampled_logits.argmax(dim=1)[0]
+
+        # Create a binary mask for the sidewalk
+        sidewalk_mask = (pred_seg == self.sidewalk_label_id).int()
+        return sidewalk_mask
