@@ -4,3 +4,6 @@ torch
 torchvision
 opencv-python
 matplotlib
+fastapi
+uvicorn
+python-multipart
