@@ -1,0 +1,5 @@
+{
+  "name": "SentinAI - Footpath Violation Monitor",
+  "description": "A real-time dashboard for the AI-Powered Footpath Violation Detection System, featuring live feed simulation, violation logging, and analytics.",
+  "requestFramePermissions": []
+}
